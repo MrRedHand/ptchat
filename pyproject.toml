@@ -1,0 +1,23 @@
+[project]
+name = "ptchat"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "lxml>=5.0",
+    "openai>=1.0",
+    "pgvector>=0.3",
+    "psycopg[binary]>=3.2",
+    "scrapy>=2.13",
+    "scrapy-playwright>=0.0.44",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["ptchat*"]
+
+[tool.pyrefly]
+python-interpreter-path = ".venv/bin/python"
+project-includes = ["ptchat"]

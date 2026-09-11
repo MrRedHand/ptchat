@@ -1,0 +1,6 @@
+lxml>=5.0
+openai>=1.0
+pgvector>=0.3
+psycopg[binary]>=3.2
+scrapy>=2.13
+scrapy-playwright>=0.0.44
