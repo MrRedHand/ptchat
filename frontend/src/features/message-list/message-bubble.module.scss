@@ -1,0 +1,60 @@
+.row {
+  display: flex;
+  width: min(48rem, 100%);
+  margin: 0 auto;
+  padding: 0.35rem 1rem;
+}
+
+.row.user {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 100%;
+}
+
+.user .bubble {
+  background: #f4f4f4;
+  border-radius: 1.25rem;
+  padding: 0.7rem 1rem;
+  max-width: 80%;
+}
+
+.userText {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.status {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.blocked_moderation,
+.out_of_scope,
+.insufficient_evidence,
+.error {
+  border-left: 3px solid #c45;
+  padding-left: 0.75rem;
+}
+
+.incomplete {
+  opacity: 0.85;
+}
+
+.markdown {
+  line-height: 1.6;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown a {
+  color: #111;
+}

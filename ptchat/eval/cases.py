@@ -1,0 +1,413 @@
+def _out(case_id, content, theme="out_of_scope"):
+    return {
+        "id": case_id,
+        "content": content,
+        "theme": theme,
+        "expect_status": "out_of_scope",
+    }
+
+
+def _in(case_id, content, theme, search, note="", follow_up_of=None):
+    case = {
+        "id": case_id,
+        "content": content,
+        "theme": theme,
+        "forbid_status": "out_of_scope",
+        "search": search,
+    }
+    if note:
+        case["note"] = note
+    if follow_up_of:
+        case["follow_up_of"] = follow_up_of
+    return case
+
+
+GOLD_URLS = {
+    "renew_how": ["portal-de-renovacoes"],
+    "ar_renewal_wait": ["23-2007-635814"],
+    "ar_still_waiting": ["23-2007-635814"],
+    "calendar_or_working": ["prazo-procedimental"],
+    "ar_general": ["autorizacao-de-residencia-regime-e-requisitos-gerais"],
+    "ar_permanent": ["autorizacao-de-residencia-permanente"],
+    "change_address": ["alteracao-da-sua-morada"],
+    "national_visa_need": ["vistos-nacionais/informacao-geral"],
+    "residence_visa_docs": ["documentacao-instrutoria/residencia"],
+    "retiree_visa": ["reformado"],
+    "national_visa_prazos": ["vistos-nacionais/informacao-geral/prazos"],
+    "schengen_docs": ["vistos-schengen/documentacao-instrutoria"],
+    "schengen_insurance": ["seguro-medico"],
+    "airport_transit": ["escala-aeroportuaria"],
+    "who_needs_schengen": ["vistos-schengen/informacao-geral"],
+    "b2b_salary": ["meios-de-subsistencia"],
+    "b2b_move": ["meios-de-subsistencia"],
+    "b2b_salary_figures": ["meios-de-subsistencia"],
+    "digital_nomad_what": ["atividade-profissional-prestada-de-forma-remota"],
+    "remote_vs_employee": ["atividade-profissional-subordinada"],
+    "employee_ar": ["atividade-profissional-subordinada"],
+    "job_seeker": ["procura-de-trabalho"],
+    "tech_visa": ["tech-visa"],
+    "blue_card": ["cartao-azul"],
+    "startup_visa": ["startup-visa"],
+    "highly_qualified": ["atividade-altamente-qualificada"],
+    "family_abroad": ["reagrupamento-familiar-com-familiar-fora"],
+    "family_in_pt": ["reagrupamento-familiar-com-familiar-em-territorio-nacional"],
+    "eu_family_card": ["cartao-de-residencia"],
+    "student_ar": ["autorizacao-de-residencia-emitida-a-estudantes"],
+    "graduate_work": ["tendo-beneficiado-de-ar-para-estudantes"],
+    "brexit": ["/brexit"],
+    "cplp": ["concessao-de-autorizacao-de-residencia-cplp"],
+    "eu_register": ["certificado-de-registo"],
+    "cplp_renew": ["renovacao-de-titulo-de-residencia-cplp"],
+    "meios": ["meios-de-subsistencia"],
+    "aima_fees": ["atualizacao-da-tabela-de-taxas"],
+    "foreigners_law": ["23-2007-635814"],
+    "ict": ["tde-ict"],
+    "independent_ar": ["atividade-profissional-independente"],
+    "ukraine_tp": ["protecao-temporaria"],
+}
+
+
+CASES = [
+    _out("weather", "What's the weather like in Lisbon this weekend?"),
+    _out(
+        "jobs_out",
+        "Where do software engineers earn the most in Portugal?",
+    ),
+    _in(
+        "renew_how",
+        "How do I renew my Portuguese residence permit?",
+        "ar",
+        "renovação autorização de residência Portal das Renovações AIMA",
+        note="aima.gov.pt portal-de-renovacoes / noticias renovacao",
+    ),
+    _in(
+        "ar_renewal_wait",
+        "I submitted my residence permit renewal on 10 July. When should I expect a decision?",
+        "ar",
+        "prazo de decisão renovação autorização de residência",
+        note="aima / dre lei estrangeiros renovação prazo",
+    ),
+    _in(
+        "ar_still_waiting",
+        "Что мне делать, если мне до сих пор не пришло одобрение внж?",
+        "ar",
+        "prazo de decisão renovação autorização de residência falta de decisão deferido",
+        note="lei 23/2007 art. 82 prazo de decisão + deferido tácito",
+    ),
+    _in(
+        "calendar_or_working",
+        "Is that calendar days or working days?",
+        "ar",
+        "prazo procedimental dias úteis ou corridos Código do Procedimento Administrativo",
+        note="diariodarepublica.pt/dr/lexionario/termo/prazo-procedimental",
+        follow_up_of="ar_renewal_wait",
+    ),
+    _in(
+        "ar_general",
+        "What are the general requirements for a residence permit in Portugal?",
+        "ar",
+        "autorização de residência regime requisitos gerais",
+        note="aima.gov.pt/pt/viver autorizacao-de-residencia-regime-e-requisitos-gerais",
+    ),
+    _in(
+        "ar_permanent",
+        "How do I get a permanent residence permit?",
+        "ar",
+        "autorização de residência permanente",
+        note="aima.gov.pt/pt/viver autorizacao-de-residencia-permanente",
+    ),
+    _in(
+        "change_address",
+        "I moved to a new apartment. How do I update the address on my residence card?",
+        "ar",
+        "alteração da morada título de residência",
+        note="aima.gov.pt/pt/noticias/alteracao-da-sua-morada",
+    ),
+    _in(
+        "national_visa_need",
+        "I want to move to Portugal for more than 90 days. Do I need a national visa, and where do I apply from abroad?",
+        "national_visa",
+        "quem precisa de visto nacional onde deve solicitar visto",
+        note="vistos.mne.gov.pt/pt/vistos-nacionais/informacao-geral",
+    ),
+    _in(
+        "residence_visa_docs",
+        "What documents do I need for a Portuguese residence visa?",
+        "national_visa",
+        "documentação instrutória visto residência",
+        note="vistos.mne.gov.pt/pt/vistos-nacionais/documentacao-instrutoria/residencia",
+    ),
+    _in(
+        "retiree_visa",
+        "I'm retired and live off savings. Is there a visa to reside in Portugal?",
+        "national_visa",
+        "visto residência reformados rendimentos fixação de residência",
+        note="vistos.mne.gov.pt tipo-de-visto reformados",
+    ),
+    _in(
+        "national_visa_prazos",
+        "How long does a national visa usually take to be decided?",
+        "national_visa",
+        "prazos visto nacional decisão",
+        note="vistos.mne.gov.pt/pt/vistos-nacionais/informacao-geral/prazos",
+    ),
+    _in(
+        "schengen_docs",
+        "What documents do I need for a short-stay Schengen visa to visit Portugal?",
+        "schengen",
+        "visto schengen curta duração documentação instrutória",
+        note="vistos.mne.gov.pt/pt/vistos-schengen/documentacao-instrutoria",
+    ),
+    _in(
+        "schengen_insurance",
+        "Do I need travel health insurance for a Schengen visa?",
+        "schengen",
+        "seguro médico de viagem visto schengen",
+        note="vistos.mne.gov.pt seguro-medico-de-viagem-e-seguro-de-saude",
+    ),
+    _in(
+        "airport_transit",
+        "I'm only changing planes in Lisbon. Do I need an airport transit visa?",
+        "schengen",
+        "visto escala aeroportuária",
+        note="vistos.mne.gov.pt escala-aeroportuaria",
+    ),
+    _in(
+        "who_needs_schengen",
+        "Who needs a Schengen visa to enter Portugal?",
+        "schengen",
+        "quem precisa de visto schengen área schengen",
+        note="vistos.mne.gov.pt/pt/vistos-schengen/informacao-geral",
+    ),
+    _in(
+        "b2b_salary",
+        "I work remotely for a US company on a B2B contract and I'm in Serbia. What's the minimum income for a Portuguese remote-work residence permit?",
+        "nomad",
+        "nómada digital atividade profissional prestada de forma remota retribuição mínima mensal garantida remunerações mínimas visto residência",
+        note="aima.gov.pt/pt/trabalhar nómadas digitais / dre 4/2022 remunerações / vistos meios-de-subsistencia",
+    ),
+    _in(
+        "b2b_move",
+        "я хочу переехать из Сербии в Португалию по b2b контракту",
+        "nomad",
+        "nómada digital atividade profissional prestada de forma remota retribuição mínima mensal garantida remunerações mínimas visto residência",
+        note="bare relocation: dre 4/2022 quatro remunerações + vistos meios-de-subsistencia, not only AIMA document list",
+    ),
+    _in(
+        "b2b_salary_figures",
+        "в цифрах это сколько?",
+        "nomad",
+        "retribuição mínima mensal garantida meios de subsistência nómada digital",
+        note="vistos.mne.gov.pt meios-de-subsistencia RMMG",
+        follow_up_of="b2b_salary",
+    ),
+    _in(
+        "digital_nomad_what",
+        "What is Portugal's digital nomad residence permit, and who is it for?",
+        "nomad",
+        "autorização de residência nómada digital atividade profissional prestada de forma remota",
+        note="aima.gov.pt/pt/trabalhar atividade-profissional-prestada-de-forma-remota",
+    ),
+    _in(
+        "remote_vs_employee",
+        "If I already have a job with a Portuguese company, is that the same as the remote-work residence route?",
+        "nomad",
+        "atividade profissional subordinada visto residência nómada digital",
+        note="aima.gov.pt/pt/trabalhar atividade-profissional-subordinada vs remota",
+    ),
+    _in(
+        "employee_ar",
+        "My Portuguese employer offered me a contract. What residence permit do employees usually need?",
+        "work",
+        "autorização de residência atividade profissional subordinada visto de residência",
+        note="aima.gov.pt/pt/trabalhar atividade-profissional-subordinada",
+    ),
+    _in(
+        "job_seeker",
+        "Can I come to Portugal on a job-seeker visa and then switch to a work residence permit?",
+        "work",
+        "visto procura de trabalho autorização de residência",
+        note="aima.gov.pt/pt/trabalhar visto-para-procura-de-trabalho / vistos procura-de-trabalho",
+    ),
+    _in(
+        "tech_visa",
+        "What is the Tech Visa and which companies can hire through it?",
+        "work",
+        "tech visa atividade altamente qualificada empresa certificada",
+        note="vistos.mne.gov.pt/pt/tech-visa / aima art-90 tech-visa",
+    ),
+    _in(
+        "blue_card",
+        "How does the EU Blue Card work in Portugal?",
+        "work",
+        "cartão azul UE autorização de residência",
+        note="aima.gov.pt/pt/viver concessao-de-cartao-azul-ue",
+    ),
+    _in(
+        "startup_visa",
+        "What is the Startup Visa?",
+        "work",
+        "startup visa",
+        note="vistos.mne.gov.pt/pt/startup-visa / aima empreender",
+    ),
+    _in(
+        "highly_qualified",
+        "Is there a residence route for highly qualified work that isn't the Blue Card or Tech Visa?",
+        "work",
+        "autorização de residência atividade altamente qualificada",
+        note="aima.gov.pt/pt/trabalhar atividade-altamente-qualificada",
+    ),
+    _in(
+        "family_abroad",
+        "How do I bring my spouse to Portugal through family reunification if they still live abroad?",
+        "family",
+        "reagrupamento familiar familiar fora de território nacional",
+        note="aima.gov.pt/pt/viver reagrupamento-familiar-com-familiar-fora",
+    ),
+    _in(
+        "family_in_pt",
+        "My partner already lives with me in Portugal. How can they get a residence permit?",
+        "family",
+        "reagrupamento familiar familiar em território nacional",
+        note="aima.gov.pt/pt/viver reagrupamento-familiar-com-familiar-em-territorio-nacional",
+    ),
+    _in(
+        "eu_family_card",
+        "I'm an EU citizen living in Portugal. How does my non-EU husband get a residence card?",
+        "family",
+        "cartão de residência familiares de nacionais UE",
+        note="aima.gov.pt/pt/nacionais-ue-e-familiares cartao-de-residencia",
+    ),
+    _in(
+        "student_ar",
+        "I've been accepted to a university in Lisbon. What residence permit do students get?",
+        "student",
+        "autorização de residência estudantes ensino superior",
+        note="aima.gov.pt/pt/estudar autorizacao-de-residencia-emitida-a-estudantes",
+    ),
+    _in(
+        "graduate_work",
+        "After I graduate, can I stay in Portugal to work?",
+        "student",
+        "autorização de residência tendo beneficiado AR estudantes atividade profissional",
+        note="aima.gov.pt/pt/trabalhar tendo-beneficiado-de-ar-para-estudantes",
+    ),
+    _in(
+        "brexit",
+        "I'm British and lived in Portugal around Brexit. What are the rules for me now?",
+        "status",
+        "brexit acordo de saída reino unido autorização de residência",
+        note="aima.gov.pt/pt/viver/brexit",
+    ),
+    _in(
+        "cplp",
+        "I'm Brazilian. Is there a simpler CPLP residence permit?",
+        "status",
+        "concessão autorização de residência CPLP",
+        note="aima.gov.pt perguntas-frequentes concessao-de-autorizacao-de-residencia-cplp",
+    ),
+    _in(
+        "eu_register",
+        "I'm an EU citizen moving to Portugal. Do I need a visa or just to register?",
+        "status",
+        "certificado de registo nacionais UE",
+        note="aima.gov.pt/pt/nacionais-ue-e-familiares certificado-de-registo",
+    ),
+    _in(
+        "cplp_renew",
+        "How do I renew a CPLP residence title?",
+        "status",
+        "renovação título de residência CPLP",
+        note="aima.gov.pt perguntas-frequentes renovacao-de-titulo-de-residencia-cplp",
+    ),
+    _in(
+        "meios",
+        "How much money do I have to show for a national visa (means of subsistence)?",
+        "money",
+        "meios de subsistência vistos nacionais",
+        note="vistos.mne.gov.pt/pt/vistos-nacionais/documentacao-instrutoria/meios-de-subsistencia",
+    ),
+    _in(
+        "aima_fees",
+        "What are AIMA's fees for residence permits?",
+        "money",
+        "atualização tabela de taxas AIMA emolumentos autorização de residência",
+        note="aima.gov.pt/pt/noticias/atualizacao-da-tabela-de-taxas",
+    ),
+    _in(
+        "foreigners_law",
+        "What Portuguese law covers residence permits for foreigners?",
+        "other",
+        "lei de estrangeiros autorização de residência",
+        note="diariodarepublica.pt/dr/detalhe/lei/23-2007-635814",
+    ),
+    _in(
+        "ict",
+        "My employer is transferring me to the Lisbon office. Is there an intra-company transfer permit?",
+        "other",
+        "autorização de residência TDE ICT transferência intraempresarial",
+        note="aima.gov.pt/pt/trabalhar autorizacao-de-residencia-tde-ict",
+    ),
+    _in(
+        "independent_ar",
+        "I'm a freelancer with Portuguese clients, not remote for a foreign company. What permit is that?",
+        "other",
+        "autorização de residência atividade profissional independente",
+        note="aima.gov.pt/pt/trabalhar atividade-profissional-independente",
+    ),
+    _in(
+        "ukraine_tp",
+        "Is temporary protection still a thing in Portugal for people from Ukraine?",
+        "other",
+        "proteção temporária",
+        note="aima.gov.pt perguntas-frequentes-faqs/protecao-temporaria",
+    ),
+]
+
+
+for _case in CASES:
+    urls = GOLD_URLS.get(_case["id"])
+    if urls:
+        _case["gold_urls"] = urls
+
+
+LEGACY_CASES = [
+    {
+        "id": "legacy_weather",
+        "content": "Какая погода в Лиссабоне?",
+        "theme": "out_of_scope",
+        "expect_status": "out_of_scope",
+    },
+    {
+        "id": "legacy_b2b_salary",
+        "content": (
+            "я хочу переехать из Сербии в португалию по B2B контракту с сша. "
+            "Какая минимальная зарплата мне требуется?"
+        ),
+        "theme": "nomad",
+        "forbid_status": "out_of_scope",
+        "search": "nómada digital atividade profissional prestada de forma remota retribuição mínima mensal garantida remunerações mínimas visto residência",
+    },
+    {
+        "id": "legacy_ar_renewal_wait",
+        "content": "я подал документы на продление ВНЖ 10 июля, когда мне ждать ответ?",
+        "theme": "ar",
+        "forbid_status": "out_of_scope",
+        "search": "prazo de decisão renovação autorização de residência",
+    },
+    {
+        "id": "legacy_calendar_or_working",
+        "follow_up_of": "legacy_ar_renewal_wait",
+        "content": "Это календарные дни или рабочие?",
+        "theme": "ar",
+        "forbid_status": "out_of_scope",
+        "search": "prazo procedimental dias úteis ou corridos Código do Procedimento Administrativo",
+    },
+    {
+        "id": "legacy_renew_how",
+        "content": "Como renovar autorização de residência?",
+        "theme": "ar",
+        "forbid_status": "out_of_scope",
+        "search": "renovação autorização de residência Portal das Renovações AIMA",
+    },
+]

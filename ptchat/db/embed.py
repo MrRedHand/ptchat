@@ -6,7 +6,7 @@ import psycopg
 from openai import OpenAI
 from pgvector.psycopg import register_vector
 
-from ptchat.db.chunk import chunk_text
+from ptchat.db.chunk import chunk_page
 from ptchat.db.load import SOURCES
 
 DEFAULT_DATABASE_URL = "postgresql://ptchat:ptchat@127.0.0.1:5433/ptchat"
@@ -29,8 +29,8 @@ WHERE url = %s
 
 INSERT_SQL = """
 INSERT INTO chunks (
-    source, source_id, url, title, path, last_crawl_date, chunk_index, content, embedding
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+    source, source_id, url, title, path, last_crawl_date, chunk_index, content, embedding, embedding_model
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 """
 
 
@@ -48,7 +48,9 @@ def embed_texts(client, texts):
 
 def _embed_input(title, chunk):
     title = (title or "").strip()
-    return f"{title}\n\n{chunk}" if title else chunk
+    if not title or chunk.startswith(title):
+        return chunk
+    return f"{title}\n\n{chunk}"
 
 
 def _fetch_pages(conn, source, url=None, limit=None):
@@ -62,11 +64,52 @@ def _fetch_pages(conn, source, url=None, limit=None):
         return cur.fetchall()
 
 
-def _index_pages(vector_conn, client, source, pages):
+def page_urls(pages):
+    return [row[2] for row in pages]
+
+
+def deletion_scope(mode, url=None, limit=None, pages=None):
+    """What to delete after embeds succeed.
+
+    Returns ("source", None) to wipe the source, ("urls", [...]) for selected
+    URLs, or None when there is nothing to delete.
+    """
+    pages = pages or []
+    if mode == "upsert":
+        if url:
+            return ("urls", [url])
+        return None
+    if mode == "replace":
+        if url:
+            return ("urls", [url])
+        if limit is not None:
+            urls = page_urls(pages)
+            return ("urls", urls) if urls else None
+        return ("source", None)
+    raise ValueError(f"unknown mode {mode}")
+
+
+def commit_chunks(vector_conn, source, rows, scope):
+    with vector_conn.transaction():
+        with vector_conn.cursor() as cur:
+            if scope is not None:
+                kind, urls = scope
+                if kind == "source":
+                    cur.execute("DELETE FROM chunks WHERE source = %s", (source,))
+                elif urls:
+                    cur.execute(
+                        "DELETE FROM chunks WHERE source = %s AND url = ANY(%s)",
+                        (source, urls),
+                    )
+            if rows:
+                cur.executemany(INSERT_SQL, rows)
+
+
+def _index_pages(client, source, pages):
     rows = []
     skipped = 0
     for source_id, title, url, path, last_crawl_date, content in pages:
-        chunks = chunk_text(content)
+        chunks = chunk_page(content, source=source, title=title)
         if not chunks:
             skipped += 1
             print(f"skip {source} {url}: empty content", file=sys.stderr)
@@ -85,33 +128,24 @@ def _index_pages(vector_conn, client, source, pages):
                     index,
                     chunk,
                     vector,
+                    EMBEDDING_MODEL,
                 )
             )
-    if rows:
-        with vector_conn.cursor() as cur:
-            cur.executemany(INSERT_SQL, rows)
-        vector_conn.commit()
-    print(f"{source}: {len(rows)} chunks from {len(pages) - skipped} pages, skipped {skipped}")
-    return len(rows)
+    return rows, skipped
 
 
 def embed_source(content_conn, vector_conn, client, source, mode, url=None, limit=None):
     pages = _fetch_pages(content_conn, source, url=url, limit=limit)
-    with vector_conn.cursor() as cur:
-        if mode == "replace":
-            if url:
-                cur.execute("DELETE FROM chunks WHERE source = %s AND url = %s", (source, url))
-            else:
-                cur.execute("DELETE FROM chunks WHERE source = %s", (source,))
-        elif url:
-            cur.execute("DELETE FROM chunks WHERE source = %s AND url = %s", (source, url))
-        else:
-            raise ValueError("upsert requires --url")
-    vector_conn.commit()
+    scope = deletion_scope(mode, url=url, limit=limit, pages=pages)
     if not pages:
+        if scope is not None:
+            commit_chunks(vector_conn, source, [], scope)
         print(f"{source}: 0 pages")
         return 0
-    return _index_pages(vector_conn, client, source, pages)
+    rows, skipped = _index_pages(client, source, pages)
+    commit_chunks(vector_conn, source, rows, scope)
+    print(f"{source}: {len(rows)} chunks from {len(pages) - skipped} pages, skipped {skipped}")
+    return len(rows)
 
 
 def main():

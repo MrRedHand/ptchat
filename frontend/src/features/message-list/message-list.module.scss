@@ -1,0 +1,56 @@
+.list {
+  flex: 1;
+  overflow: auto;
+  padding: 1.5rem 0 1rem;
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  padding: 2rem 1rem;
+}
+
+.empty h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 650;
+}
+
+.empty p {
+  margin: 0;
+  color: #666;
+}
+
+.prompts {
+  display: grid;
+  gap: 0.5rem;
+  width: min(36rem, 100%);
+  margin-top: 1rem;
+}
+
+.prompt {
+  border: 1px solid #ececec !important;
+  background: #fff !important;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 0.85rem 1rem;
+}
+
+.status {
+  width: min(48rem, 100%);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.error {
+  width: min(48rem, 100%);
+  margin: 0.5rem auto;
+  padding: 0 1rem;
+  color: #b42318;
+  font-size: 0.9rem;
+}

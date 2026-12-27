@@ -16,6 +16,7 @@
 | `chunk_index` | `INT` | порядковый номер фрагмента на странице |
 | `content` | `TEXT` | фрагмент страницы |
 | `embedding` | `vector(1536)` | `text-embedding-3-small` |
+| `embedding_model` | `TEXT` | id модели; смена модели требует полного reindex |
 
 `UNIQUE (source, url, chunk_index)`. Поиск — HNSW, cosine.
 
@@ -40,11 +41,11 @@ OPENAI_API_KEY=
 
 `OPENAI_API_KEY` обязателен для `embed` и `search`. Существующий `.env` compose не использует (`COMPOSE_ENV_FILES=.env.example`).
 
-Чанкер: абзацы (`\n\n`), затем ~800 символов, overlap ~150. В эмбеддинг уходит `title + chunk`, в `content` — сам фрагмент.
+Чанкер: для AIMA/vistos — строки (`\n`), затем ~800 символов, overlap ~150. Для DRE — сначала по `Artigo N.º`, длинные статьи тем же size/overlap. В эмбеддинг уходит `title + chunk`, кроме DRE, где title уже в `content`. Backend RAG ищет k чанков **с каждого** источника (default 4), отбрасывает hits с cosine distance выше порога. Rewrite переводит сленг на официальные имена режимов. Предпочтение consolidada Lei 23/2007 над alteração. Смена `EMBEDDING_MODEL` / размерности: полный reindex; существующий volume — [`db/migrate_embedding_model.sql`](../db/migrate_embedding_model.sql).
 
 ## Два режима
 
-**replace** — удаляет чанки источника (или всех трёх) и индексирует непустые страницы заново. `--limit` берёт первые N непустых строк (проверка без полного прогона).
+**replace** — удаляет чанки источника (или всех трёх) и индексирует непустые страницы заново. DELETE выполняется **после** успешного embed, в одной транзакции с INSERT. `--limit` берёт первые N непустых строк и удаляет чанки **только этих URL** (проверка без полного прогона).
 
 ```bash
 export OPENAI_API_KEY=...

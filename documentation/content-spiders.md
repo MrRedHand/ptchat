@@ -121,3 +121,41 @@ scrapy crawl dre_content_spider -a headed=1 -a limit=1
 ```
 
 Полный прогон при `DOWNLOAD_DELAY=2` занимает порядка 15–20 минут.
+
+---
+
+## `dre_url_spider`
+
+Один URL, без каталога. Нужен, когда `dre_content_spider` оставляет пустой `content` (колонка диплома ещё не отрисовалась) или нужна **versão consolidada**.
+
+Файл: `ptchat/spiders/page-content-spiders/dre_url_spider.py`.
+
+Playwright-настройки те же, что у `dre_content_spider`. Паук:
+
+1. Открывает `-a url=` (обязательный аргумент).
+2. Ждёт articulado (`TEXTO` / `Artigo`) или текст lexionário (`prazo procedimental`).
+3. Если есть ссылка **Versão Consolidada** / `legislacao-consolidada`, открывает её. Поле `url` в JSON остаётся запрошенным detalhe-адресом (upsert той же строки).
+4. Пустой текст не записывает: скриншот в `debugg/dre_url_spider/<дата>/...` и останов.
+
+```bash
+scrapy crawl dre_url_spider \
+  -a url="https://diariodarepublica.pt/dr/detalhe/lei/23-2007-635814"
+scrapy crawl dre_url_spider \
+  -a url="https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2015-105602322"
+scrapy crawl dre_url_spider \
+  -a url="https://diariodarepublica.pt/dr/lexionario/termo/prazo-procedimental"
+```
+
+Отладка в окне: `-a headed=1`.
+
+После JSON — одна страница в контентную БД и pgvector:
+
+```bash
+python -m ptchat.db.load --mode upsert --source dre \
+  --file ptchat/spiders/parsing-results/dre_pages/dr__detalhe__lei__23-2007-635814.json
+
+python -m ptchat.db.embed --mode upsert --source dre \
+  --url "https://diariodarepublica.pt/dr/detalhe/lei/23-2007-635814"
+```
+
+`OPENAI_API_KEY` нужен только для `embed`. Lei 23/2007 consolidada — сотни чанков.

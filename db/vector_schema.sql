@@ -11,6 +11,7 @@ CREATE TABLE chunks (
     chunk_index INT NOT NULL,
     content TEXT NOT NULL,
     embedding vector(1536) NOT NULL,
+    embedding_model TEXT NOT NULL DEFAULT 'text-embedding-3-small',
     UNIQUE (source, url, chunk_index)
 );
 

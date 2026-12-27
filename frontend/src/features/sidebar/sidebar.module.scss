@@ -1,0 +1,46 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #171717;
+  color: #ececec;
+  min-width: 260px;
+  width: 260px;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 0.75rem 0.5rem;
+}
+
+.brand {
+  font-weight: 650;
+  padding: 0 0.35rem;
+}
+
+.nav {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem 1rem;
+}
+
+.item {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item:hover,
+.active {
+  background: #2f2f2f;
+}

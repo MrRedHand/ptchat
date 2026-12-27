@@ -1,0 +1,81 @@
+.shell {
+  display: flex;
+  min-height: 100dvh;
+  background: #fff;
+}
+
+.desktopSidebar {
+  display: none;
+  flex-shrink: 0;
+  height: 100dvh;
+  overflow: hidden;
+  transition: width 0.16s ease;
+}
+
+.desktopSidebar.collapsed {
+  width: 0;
+  min-width: 0;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.menu {
+  display: inline-flex;
+}
+
+.collapse {
+  display: none;
+}
+
+.backdrop {
+  background: rgb(0 0 0 / 40%);
+  position: fixed;
+  inset: 0;
+}
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+}
+
+.popup {
+  height: 100%;
+}
+
+.drawerContent {
+  height: 100%;
+}
+
+@media (min-width: 768px) {
+  .desktopSidebar {
+    display: block;
+    width: 260px;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  .collapse {
+    display: inline-flex;
+  }
+}

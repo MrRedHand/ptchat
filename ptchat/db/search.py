@@ -24,11 +24,11 @@ LIMIT %s
 
 def search_chunks(conn, client, query, k=5, source=None):
     (vector,) = embed_texts(client, [query])
-    where = ""
-    params = [vector, vector, k]
+    where = "WHERE embedding_model = %s"
+    params = [vector, EMBEDDING_MODEL, vector, k]
     if source:
-        where = "WHERE source = %s"
-        params = [vector, source, vector, k]
+        where = "WHERE source = %s AND embedding_model = %s"
+        params = [vector, source, EMBEDDING_MODEL, vector, k]
     with conn.cursor() as cur:
         cur.execute(SEARCH_SQL.format(where=where), params)
         rows = cur.fetchall()

@@ -13,7 +13,7 @@ Postgres хранит JSON контент-пауков из `ptchat/spiders/pars
 | `last_crawl_date` | `TIMESTAMPTZ` | момент загрузки/upsert |
 | `content` | `TEXT` | текст страницы, в том числе пустой |
 
-Схема: [db/schema.sql](../db/schema.sql).
+Схема краула: [db/schema.sql](../db/schema.sql). Таблицы приложения (visitors, conversations, messages): [db/app_schema.sql](../db/app_schema.sql), см. [backend.md](backend.md). Существующий Docker volume: [db/migrate_anon.sql](../db/migrate_anon.sql), затем [db/migrate_insufficient_evidence.sql](../db/migrate_insufficient_evidence.sql).
 
 ## Запуск
 

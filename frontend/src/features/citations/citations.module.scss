@@ -1,0 +1,97 @@
+.list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 1.65rem;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.chip:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+.aima {
+  background: #e7f6ee;
+  color: #0f6b3c;
+  border-color: #b6dfc5;
+}
+
+.aima:hover {
+  background: #d5efdf;
+}
+
+.vistos {
+  background: #e8eefc;
+  color: #1d4ed8;
+  border-color: #c5d4f7;
+}
+
+.vistos:hover {
+  background: #d7e2fa;
+}
+
+.dre {
+  background: #fdecee;
+  color: #9b1c2e;
+  border-color: #f3c5cc;
+}
+
+.dre:hover {
+  background: #f9dbe0;
+}
+
+.tooltip {
+  z-index: 40;
+  max-width: 18rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #1b1b1b;
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  transform-origin: var(--transform-origin);
+  transition: opacity 0.12s ease;
+}
+
+.tooltip[data-starting-style],
+.tooltip[data-ending-style] {
+  opacity: 0;
+}
+
+.tooltipSource {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.tooltipTitle {
+  margin: 0.2rem 0 0;
+  font-weight: 600;
+}
+
+.tooltipDate {
+  margin: 0.25rem 0 0;
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
